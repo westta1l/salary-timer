@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>給料タイマー</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #fff;
+  padding: 20px;
+  text-align: center;
+}
+input, button {
+  font-size: 18px;
+  padding: 10px;
+  margin: 8px;
+}
+#salary {
+  font-size: 32px;
+  font-weight: bold;
+  margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<h2>給料タイマー</h2>
+
+<input type="time" id="startTime">
+<br>
+
+<button onclick="start()">スタート</button>
+<button onclick="stop()">ストップ</button>
+<button onclick="reset()">リセット</button>
+
+<div id="salary">¥0.00</div>
+
+<script>
+const HOURLY_WAGE = 1300;
+const TRANSPORT_FEE = 1500;
+
+let timer = null;
+let startDateTime = null;
+
+function start() {
+  if (timer) return;
+
+  const timeValue = document.getElementById('startTime').value;
+  if (!timeValue) {
+    alert('出勤時間を入力してください');
+    return;
+  }
+
+  const now = new Date();
+  const [h, m] = timeValue.split(':').map(Number);
+
+  startDateTime = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    h,
+    m
+  );
+
+  // 日付またぎ対応
+  if (startDateTime > now) {
+    startDateTime.setDate(startDateTime.getDate() - 1);
+  }
+
+  timer = setInterval(updateSalary, 1000);
+  updateSalary();
+}
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+}
+
+function reset() {
+  stop();
+  startDateTime = null;
+  document.getElementById('salary').textContent = '¥0.00';
+  document.getElementById('startTime').value = '';
+}
+
+function updateSalary() {
+  const now = new Date();
+  const elapsedMs = now - startDateTime;
+  const hours = elapsedMs / (1000 * 60 * 60);
+
+  const salary = hours * HOURLY_WAGE + TRANSPORT_FEE;
+  document.getElementById('salary').textContent =
+    '¥' + salary.toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+}
+</script>
+
+</body>
+</html>
