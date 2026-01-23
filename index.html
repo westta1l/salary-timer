@@ -78,15 +78,36 @@ function start() {
     alert('すべて正しく入力してください');
     return;
   }
+  
+let h, m;
 
+// コロンあり（16:00）
+if (timeText.includes(':')) {
   const match = timeText.match(/^(\d{1,2}):(\d{2})$/);
   if (!match) {
-    alert('開始時間は 16:00 の形式で入力してください');
+    alert('開始時間の形式が正しくありません');
     return;
   }
+  h = Number(match[1]);
+  m = Number(match[2]);
+}
+// 数字だけ（1600 / 900）
+else {
+  if (!/^\d{3,4}$/.test(timeText)) {
+    alert('開始時間は 1600 や 9:00 の形式で入力してください');
+    return;
+  }
+  const num = timeText.padStart(4, '0');
+  h = Number(num.slice(0, 2));
+  m = Number(num.slice(2));
+}
 
-  const h = Number(match[1]);
-  const m = Number(match[2]);
+// 範囲チェック
+if (h > 23 || m > 59) {
+  alert('開始時間が不正です');
+  return;
+}
+
 
   const now = new Date();
   startDateTime = new Date(
